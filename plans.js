@@ -1,20 +1,69 @@
 (()=>{
 const $=id=>document.getElementById(id), modal=$('account'), free=Date.now()<Date.parse('2027-01-29T00:00:00+03:00');
-const endpoint='https://craftvisuals-id.mistybread131072.chatgpt.site/v1/account',labels={month:'1 месяц',quarter:'3 месяца',forever:'Навсегда'};
-let session=null,waiting=false;
-if(!free){
- $('offer').textContent='Выбери подписку';
- $('terms').textContent='Акция завершена. Оплата пока недоступна.';
- $('disclosure').textContent='Можно создать ID и сохранить выбор тарифа. Доступ не активируется до оплаты.';
- document.querySelector('.offers').classList.add('standard');
+const endpoint='https://craftvisuals-id.mistybread131072.chatgpt.site/v1/account',labels={none:'Без подписки',month:'1 месяц',quarter:'3 месяца',forever:'Навсегда'};
+let session=null,waiting=false,audio,sound=true;
+try{sound=localStorage.getItem('cv-sound')!=='off'}catch{}
+function soundState(){
+ $('sound').textContent=sound?'Звук включён':'Звук выключен';
+ $('sound').setAttribute('aria-pressed',String(sound));
 }
-$('signupNote').textContent=free?'Бесплатно до 00:00 МСК 29 января 2027. Выбор тарифа не оформляет платную подписку.':'Регистрация без оплаты. Покупки пока недоступны.';
+function tone(notes){
+ if(!sound)return;
+ try{
+ audio??=new AudioContext();audio.resume().catch(()=>{});
+ notes.forEach((hz,i)=>{
+ const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+i*.095;
+ osc.frequency.value=hz;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.035,t+.012);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+.22);osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+.23);
+ });
+ }catch{}
+}
+soundState();
+$('sound').onclick=()=>{sound=!sound;soundState();try{localStorage.setItem('cv-sound',sound?'on':'off')}catch{}tone([660])};
+$('signupNote').textContent='Регистрация бесплатна. Подписку можно выбрать позже.';
+$('navProfile').onclick=()=>open('signinForm');
+$('heroSignup').onclick=()=>open('signup');
+function renderShop(a){
+ Object.assign(session,a);
+ const lifetime=a.paid&&a.plan==='forever';
+ $('access').textContent=a.paid?(lifetime?'Бессрочная подписка':'Оплачено до '+new Date(a.until).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК'):session.free?'Бесплатный период для старых аккаунтов до 29 января 2027, 00:00 МСК. Для скачивания нужна оплаченная подписка.':'Без подписки';
+ $('device').textContent=a.bound?'ПК привязан. После сброса войди с нового ПК.':'Привяжи ПК при первом входе в лаунчер.';
+ if(!a.bound)$('hardware').textContent='HWID не привязан';
+ $('download').hidden=!a.paid;
+ $('buy').hidden=$('options').hidden=lifetime;
+ $('buy').disabled=$('unbind').disabled=!a.enabled;
+ $('unbind').hidden=!a.bound;
+ $('paymentNote').textContent=a.enabled?'Разовая оплата через Robokassa. После оплаты обнови статус.':'Приём платежей пока не подключён. Деньги не списываются.';
+}
+async function shop(action,sku){
+ if(!session||waiting)return;
+ const owner=session;
+ waiting=true;$('msg').textContent='Проверяем доступ…';
+ try{
+ const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,sku,token:session.token}),signal:AbortSignal.timeout(25000)});
+ if(session!==owner)return;
+ if(!r.ok){$('msg').textContent=r.status===401?'Сеанс истёк. Выйди и войди снова.':r.status===402?'Для скачивания нужна подписка.':'Операция недоступна. Обнови статус.';return}
+ $('msg').textContent='';
+ if(action==='download'){
+ const blob=await r.blob();const link=document.createElement('a');link.download='CraftVisuals-Setup.exe';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return;
+ }
+ const data=await r.json();
+ if(action==='status'){renderShop(data);return}
+ const url=new URL(data.url);if(url.origin!=='https://auth.robokassa.ru')throw Error();
+ location.assign(url.href);
+ }catch{$('msg').textContent='Не удалось связаться с сервисом. Попробуй ещё раз.'}
+ finally{waiting=false}
+}
+$('buy').onclick=()=>shop('order',$('sku').value);
+$('unbind').onclick=()=>{if(confirm('После оплаты 59 ₽ привязка будет снята автоматически. Продолжить?'))shop('order','reset')};
+$('refresh').onclick=()=>shop('status');
+$('download').onclick=()=>shop('download');
 function open(view,plan){
  if(waiting)return;
- if(session)view='profile';
+ if(plan)$('sku').value=plan; if(session)view='profile';
  $('accountTitle').textContent={signup:'Регистрация',signinForm:'Вход в профиль',login:'Вход по ID',profile:'Мой профиль'}[view];
  for(let k of ['signup','login','signinForm','profile'])$(k).hidden=k!==view;
- if(plan)$('signup').elements.plan.value=plan;
+
  $('msg').textContent='';
  if(!modal.open)modal.showModal();modal.scrollTop=0;
 }
@@ -46,7 +95,7 @@ $('saveId').onclick=()=>{
 async function submit(e){
  e.preventDefault();if(waiting)return;
  const form=e.currentTarget,create=form.id==='signup',old=form.id==='login';
- const payload=Object.fromEntries(new FormData(form));
+ tone([440]);const payload=Object.fromEntries(new FormData(form));
  payload.action=create?'register':old?'login':'signin';
  if(old)payload.id=payload.id.trim().toUpperCase();
  if(payload.key)payload.key=payload.key.trim().toLowerCase();
@@ -58,7 +107,7 @@ async function submit(e){
  waiting=true;form.querySelector('button').disabled=true;$('msg').textContent='Проверяем данные…';
  try{
  const res=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});
- if(!res.ok){
+ if(!res.ok){tone([330,247]);
    if(res.status===403){$('challenge').hidden=false;form.elements.key.focus()}
    $('msg').textContent=({400:'Проверь поля формы.',401:'Проверь данные для входа.',403:'Введи личный ключ. Привязка игры не изменится.',409:'Не удалось создать аккаунт. Если почта уже зарегистрирована, войди в профиль.',429:'Повтори попытку через пять минут.'})[res.status]||'Сервис временно недоступен.';return
  }
@@ -67,14 +116,15 @@ async function submit(e){
  $('mail').textContent=a.email||'Аккаунт без почты';
  $('hardware').textContent=a.hwid||'HWID ещё не привязан';
  $('signup').reset();$('signinForm').reset();$('challenge').hidden=true;
- session={id:a.id,key:a.key||payload.key,canReset:a.canReset};$('member').textContent=a.id;$('accountLink').textContent=$('signin').textContent='Мой профиль';
- $('device').textContent=a.bound?'ПК привязан. Сброс HWID — 59 ₽.'+(a.canReset?' Сброс оплачен.':' Приём платежей пока не подключён.'):'ПК пока не привязан. Войди в лаунчер на основном компьютере.';
- $('resetDevice').hidden=!(a.bound&&a.canReset);
- $('access').textContent=(a.free?'Бесплатный период. ':a.active?'Тариф — '+labels[a.plan]+'. ':'')+(a.free?'Доступ до 00:00 МСК 29 января 2027.':a.active?'Доступ активен.':'Нет активной подписки.');
+ tone(create?[523,659,784]:[587,784]);session={id:a.id,key:a.key||payload.key,canReset:a.canReset};$('member').textContent=a.id;$('accountLink').textContent=$('signin').textContent='Мой профиль';
+ renderShop(a);
  $('secret').hidden=!create;$('keyValue').value=a.key||'';$('login').reset();waiting=false;open('profile')
  }catch{$('msg').textContent='Нет связи с сервером. Проверь интернет и повтори попытку.'}
  finally{waiting=false;form.querySelector('button').disabled=false}
 }
 $('signinForm').onsubmit=$('signup').onsubmit=$('login').onsubmit=submit;
 })();
+
+
+
 

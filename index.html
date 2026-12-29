@@ -12,12 +12,12 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.snow{display:none}.btn{transition:none}}
 </style><link rel="stylesheet" href="plans.css"></head>
 <body>
-<nav><a class="brand" href="#top"><img src="CV.ico" alt="">CraftVisuals</a><div class="links"><a href="#gallery">Возможности</a><a href="#install">Установка</a><a href="#plans">Подписки</a><button id="accountLink">Войти</button></div><a class="btn small" href="CraftVisuals-Setup.exe" download>Скачать ↓</a></nav>
+<nav><a class="brand" href="#top"><img src="CV.ico" alt="">CraftVisuals</a><div class="links"><a href="#gallery">Возможности</a><a href="#install">Установка</a><a href="#plans">Подписки</a><button id="accountLink">Войти</button></div><a class="btn small" href="#plans" id="navProfile">Профиль</a></nav>
 <header id="top" class="hero"><div class="snow" aria-hidden="true"></div><article>
 <div class="over">Winter Edition &nbsp; / &nbsp; 1.0.1</div>
 <h1>Craft<span>Visuals</span></h1>
 <p>Настрой интерфейс, эффекты и моды под свой стиль игры в Minecraft 1.21.11 и 1.21.4.</p>
-<div class="row"><a class="btn" href="CraftVisuals-Setup.exe" download><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Скачать лаунчер</a><a class="btn ghost" href="#gallery">Смотреть скриншоты</a></div>
+<div class="row"><a class="btn" href="#plans" id="heroSignup">Создать профиль</a><a class="btn ghost" href="#gallery">Смотреть скриншоты</a></div>
 <div class="note">Windows x64 &nbsp; · &nbsp; 1,19 МБ &nbsp; · &nbsp; <a href="#plans" style="text-decoration:underline;color:white" id="promoLink">Регистрация и вход</a></div></article>
 <a class="more" href="#install">Как установить<svg width="20" height="12"><path d="m2 2 8 8 8-8" stroke="currentColor" fill="none" stroke-width="2"/></svg></a></header>
 <main><section id="gallery"><div class="over">Галерея</div><h2>Что внутри CraftVisuals</h2>
@@ -28,31 +28,31 @@
 </figcaption></figure></section>
 <section id="plans">
 <div class="over">Подписка CraftVisuals</div>
-<h2 id="offer">Бесплатно до 29 января</h2>
-<p id="terms">Бесплатный доступ закончится 29 января 2027 года в 00:00 по Москве. После этого для игры понадобится оплаченная подписка. Карта не нужна, автоматических списаний нет.</p>
-<div class="grid offers">
-<article><h3>1 месяц</h3><div><del>79 ₽</del> <strong>0 ₽</strong></div><button data-plan="month">Выбрать месяц</button></article>
-<article><h3>3 месяца</h3><div><del>250 ₽</del> <strong>0 ₽</strong></div><button data-plan="quarter">Выбрать 3 месяца</button></article>
-<article><h3>Навсегда</h3><div><del>400 ₽</del> <strong>0 ₽</strong></div><button data-plan="forever">Выбрать навсегда</button></article>
+<h2 id="offer">Выбери подписку</h2>
+<p id="terms">Создай бесплатный профиль без выбора тарифа. Установщик доступен только при действующей оплаченной подписке.</p>
+<div class="grid offers standard">
+<article><h3>1 месяц</h3><div><strong style="display:inline">79 ₽</strong></div><button data-plan="month">Выбрать месяц</button></article>
+<article><h3>3 месяца</h3><div><strong style="display:inline">250 ₽</strong></div><button data-plan="quarter">Выбрать 3 месяца</button></article>
+<article><h3>Навсегда</h3><div><strong style="display:inline">400 ₽</strong></div><button data-plan="forever">Выбрать навсегда</button></article>
 </div>
-<p class="note" id="disclosure">Выбор сохраняется в профиле. До конца акции у всех одинаковый доступ. Платная подписка и бессрочный доступ автоматически не активируются.</p>
+<p class="note" id="disclosure">Автоматических списаний нет. Доступность оплаты указана в профиле.</p>
 <button class="btn" id="register">Регистрация</button> <button class="btn ghost" id="signin">Войти</button>
 </section>
 <dialog id="account" aria-labelledby="accountTitle">
 <button class="x" aria-label="Закрыть" id="dismiss">×</button><div class="over">CraftVisuals ID</div>
-<h2 id="accountTitle"></h2>
+<button type="button" class="secondary" id="sound" aria-pressed="true" style="width:auto;padding:5px 0">Звук включён</button><h2 id="accountTitle"></h2>
 <form id="signup">
 <label>Имя или ник<input name="name" autocomplete="nickname" minlength="2" maxlength="40" required></label>
 <label>Электронная почта<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-<label>Пароль<input type="password" name="password" autocomplete="new-password" placeholder="Минимум 12 символов" minlength="12" maxlength="128" required></label>
-<label>Тариф<select name="plan"><option value="month">1 месяц · 79 ₽</option><option value="quarter">3 месяца · 250 ₽</option><option value="forever">Навсегда · 400 ₽</option></select></label>
+<label>Пароль<input type="password" name="password" autocomplete="new-password" placeholder="Минимум 8 символов" minlength="8" maxlength="128" required></label>
+
 <p id="signupNote"></p>
-<p>Первый вход в лаунчер привяжет ID к установке Windows. Сброс HWID стоит 59 ₽. Оплата пока недоступна.</p><p>Используй игровой псевдоним и отдельный пароль. Имя и почта сохраняются для входа в профиль. Сохрани ID и ключ для лаунчера и подтверждения нового браузера. Восстановления ключа нет.</p>
+<p>Первый вход в лаунчер привяжет ID к установке Windows. Сброс HWID стоит 59 ₽.</p><p>Используй игровой псевдоним и отдельный пароль. Имя и почта сохраняются для входа в профиль. Сохрани ID и ключ для лаунчера и подтверждения нового браузера. Восстановления ключа нет.</p>
 <button class="btn">Создать ID</button>
 </form>
 <form id="signinForm">
 <label>Электронная почта<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
-<label>Пароль<input type="password" name="password" autocomplete="current-password" minlength="12" maxlength="128" required></label>
+<label>Пароль<input type="password" name="password" autocomplete="current-password" minlength="8" maxlength="128" required></label>
 <label hidden id="challenge">Новый браузер. Подтверди вход личным ключом из файла CraftVisuals ID<input name="key" type="password" autocomplete="off" maxlength="48"></label>
 <button class="btn">Войти</button>
 <button type="button" class="secondary" id="legacy">Старый аккаунт без почты</button>
@@ -62,15 +62,22 @@
 <button class="btn">Войти</button></form>
 <div id="profile" hidden><h3 id="displayName"></h3><div id="mail"></div><div id="member"></div><p id="access"></p><div id="hardware"></div><p id="device"></p><button hidden id="resetDevice">Сбросить HWID</button>
 <div id="secret" hidden><label>Личный ключ<input readonly id="keyValue"></label><p>Ключ виден только сейчас. Он нужен также для входа в новом браузере. Сохрани файл в личной папке и никому не передавай. В лаунчере нажми «Войти по ID» и введи оба значения.</p><button class="btn" id="saveId">Сохранить ID и ключ</button></div>
-<a class="btn ghost" download href="CraftVisuals-Setup.exe">Скачать лаунчер</a><button id="leave">Выйти</button></div>
+<div id="shop">
+<button class="btn" id="download" hidden>Скачать лаунчер</button>
+<label id="options">Подписка<select id="sku"><option value="month">1 месяц · 79 ₽</option><option value="quarter">3 месяца · 250 ₽</option><option value="forever">Навсегда · 400 ₽</option></select></label>
+<button class="btn" id="buy">Перейти к оплате</button>
+<button class="btn ghost" hidden id="unbind">Сбросить HWID · 59 ₽</button>
+<p id="paymentNote"></p>
+<button class="secondary" id="refresh">Обновить статус</button>
+</div><button id="leave">Выйти</button></div>
 <p role="status" id="msg"></p>
 </dialog>
 <section id="install"><div class="over">Первый запуск</div><h2>Как начать играть</h2><div class="grid">
-<article><b>01</b><h3>Установи лаунчер</h3><p>Запусти CraftVisuals-Setup.exe и выбери, где создать ярлыки. Установка доступна без прав администратора.</p></article>
-<article><b>02</b><h3>Выбери сборку</h3><p>Создай ID на сайте и сохрани ключ. В лаунчере нажми «Войти по ID», введи оба значения и выбери Fabric 1.21.11.</p></article>
+<article><b>01</b><h3>Создай профиль</h3><p>Зарегистрируйся бесплатно и сохрани личный ключ. После оплаты подписки скачай установщик из профиля.</p></article>
+<article><b>02</b><h3>Выбери сборку</h3><p>Запусти установщик. В лаунчере нажми «Войти по ID», введи оба значения и выбери Fabric 1.21.11.</p></article>
 <article><b>03</b><h3>Нажми «Играть»</h3><p>Лаунчер загрузит Java 21 и файлы игры. На экране специальных возможностей нажми «Продолжить».</p></article></div></section>
 <section id="faq"><div class="over">Помощь</div><h2>Частые вопросы</h2>
-<details><summary>Как сменить компьютер?</summary><p>Один ID работает на одном ПК. При первом входе лаунчер передаёт серверу хеш идентификатора установки Windows для этого аккаунта. Переустановка лаунчера не меняет привязку. После смены ПК или переустановки Windows может понадобиться сброс HWID за 59 ₽. Он не входит в бесплатный период. Оплата пока недоступна. Войти на сайт можно с любого устройства.</p></details><details><summary>Какие версии поддерживаются?</summary><p>Minecraft Java Edition 1.21.11 и 1.21.4. Для каждой есть профили Fabric, Forge и Forge с OptiFine. Если сайт OptiFine недоступен, этот мод потребуется скачать отдельно.</p></details>
+<details><summary>Как сменить компьютер?</summary><p>Один ID работает на одном ПК. При первом входе лаунчер передаёт серверу хеш идентификатора установки Windows для этого аккаунта. Переустановка лаунчера не меняет привязку. После смены ПК или переустановки Windows может понадобиться сброс HWID за 59 ₽. Он не входит в бесплатный период. Войти на сайт можно с любого устройства.</p></details><details><summary>Какие версии поддерживаются?</summary><p>Minecraft Java Edition 1.21.11 и 1.21.4. Для каждой есть профили Fabric, Forge и Forge с OptiFine. Если сайт OptiFine недоступен, этот мод потребуется скачать отдельно.</p></details>
 <details><summary>Можно ли играть на серверах?</summary><p>Да, можно играть с друзьями на серверах, где не требуется вход через Microsoft. Выбери версию Minecraft, которую поддерживает сервер, открой «Сетевая игра» и добавь его адрес. Перед подключением проверь правила сервера. На многих серверах автоматизация боя и движения запрещена.</p></details>
 <details><summary>Где хранятся миры и настройки?</summary><p>Выбери нужный профиль и нажми «Папка игры». Миры находятся в saves, моды в mods, настройки в config. У каждого профиля своя папка.</p></details>
 <details><summary>Что делать, если загрузка прервалась?</summary><p>Проверь подключение к интернету и снова нажми «Играть». Лаунчер проверит сохранённые файлы и скачает недостающие.</p></details>
@@ -83,6 +90,8 @@ buttons.forEach(b=>b.onclick=()=>{buttons.forEach(i=>i.setAttribute('aria-presse
 const snow=document.querySelector('.snow');
 for(let i=0;i<78;i++){let s=document.createElement('i'),size=1+Math.random()*3;s.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*106+'%;opacity:'+(.2+.65*Math.random())+';animation-duration:'+(9+Math.random()*14)+'s;animation-delay:-'+Math.random()*23+'s';snow.append(s)}
 </script><script src="plans.js"></script></body></html>
+
+
 
 
 
