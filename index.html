@@ -12,7 +12,7 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.snow{display:none}.btn{transition:none}}
 </style><link rel="stylesheet" href="plans.css"></head>
 <body>
-<nav><a class="brand" href="#top"><img src="CV.ico" alt="">CraftVisuals</a><div class="links"><a href="#gallery">Возможности</a><a href="#install">Установка</a><a href="#plans">Подписки</a><button id="accountLink">Войти по ID</button></div><a class="btn small" href="CraftVisuals-Setup.exe" download>Скачать ↓</a></nav>
+<nav><a class="brand" href="#top"><img src="CV.ico" alt="">CraftVisuals</a><div class="links"><a href="#gallery">Возможности</a><a href="#install">Установка</a><a href="#plans">Подписки</a><button id="accountLink">Войти</button></div><a class="btn small" href="CraftVisuals-Setup.exe" download>Скачать ↓</a></nav>
 <header id="top" class="hero"><div class="snow" aria-hidden="true"></div><article>
 <div class="over">Winter Edition &nbsp; / &nbsp; 1.0.1</div>
 <h1>Craft<span>Visuals</span></h1>
@@ -29,29 +29,39 @@
 <section id="plans">
 <div class="over">Подписка CraftVisuals</div>
 <h2 id="offer">Бесплатно до 29 января</h2>
-<p id="terms">До 29 января 2027 года включительно по Москве все функции доступны бесплатно. Карта не нужна, автоматических списаний нет.</p>
+<p id="terms">Бесплатный доступ закончится 29 января 2027 года в 00:00 по Москве. После этого для игры понадобится оплаченная подписка. Карта не нужна, автоматических списаний нет.</p>
 <div class="grid offers">
 <article><h3>1 месяц</h3><div><del>79 ₽</del> <strong>0 ₽</strong></div><button data-plan="month">Выбрать месяц</button></article>
 <article><h3>3 месяца</h3><div><del>250 ₽</del> <strong>0 ₽</strong></div><button data-plan="quarter">Выбрать 3 месяца</button></article>
 <article><h3>Навсегда</h3><div><del>400 ₽</del> <strong>0 ₽</strong></div><button data-plan="forever">Выбрать навсегда</button></article>
 </div>
 <p class="note" id="disclosure">Выбор сохраняется в профиле. До конца акции у всех одинаковый доступ. Платная подписка и бессрочный доступ автоматически не активируются.</p>
-<button class="btn" id="register">Регистрация</button> <button class="btn ghost" id="signin">Войти по ID</button>
+<button class="btn" id="register">Регистрация</button> <button class="btn ghost" id="signin">Войти</button>
 </section>
 <dialog id="account" aria-labelledby="accountTitle">
 <button class="x" aria-label="Закрыть" id="dismiss">×</button><div class="over">CraftVisuals ID</div>
 <h2 id="accountTitle"></h2>
 <form id="signup">
+<label>Имя или ник<input name="name" autocomplete="nickname" minlength="2" maxlength="40" required></label>
+<label>Электронная почта<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+<label>Пароль<input type="password" name="password" autocomplete="new-password" placeholder="Минимум 12 символов" minlength="12" maxlength="128" required></label>
 <label>Тариф<select name="plan"><option value="month">1 месяц · 79 ₽</option><option value="quarter">3 месяца · 250 ₽</option><option value="forever">Навсегда · 400 ₽</option></select></label>
 <p id="signupNote"></p>
-<p>Первый вход в лаунчер привяжет ID к установке Windows. Сброс HWID стоит 59 ₽. Оплата пока недоступна.</p><p>Мы создадим ID и личный ключ без почты и пароля. Сохрани их сразу. Восстановить потерянный ключ нельзя.</p>
+<p>Первый вход в лаунчер привяжет ID к установке Windows. Сброс HWID стоит 59 ₽. Оплата пока недоступна.</p><p>Используй игровой псевдоним и отдельный пароль. Имя и почта сохраняются для входа в профиль. Сохрани ID и ключ для лаунчера и подтверждения нового браузера. Восстановления ключа нет.</p>
 <button class="btn">Создать ID</button>
+</form>
+<form id="signinForm">
+<label>Электронная почта<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+<label>Пароль<input type="password" name="password" autocomplete="current-password" minlength="12" maxlength="128" required></label>
+<label hidden id="challenge">Новый браузер. Подтверди вход личным ключом из файла CraftVisuals ID<input name="key" type="password" autocomplete="off" maxlength="48"></label>
+<button class="btn">Войти</button>
+<button type="button" class="secondary" id="legacy">Старый аккаунт без почты</button>
 </form>
 <form id="login"><label>Твой ID<input name="id" placeholder="CV-XXXXXXXXXXXX" required maxlength="15" autocomplete="username"></label>
 <label>Личный ключ<input type="password" name="key" autocomplete="current-password" maxlength="48" required></label>
 <button class="btn">Войти</button></form>
-<div id="profile" hidden><div id="member"></div><p id="access"></p><p id="device"></p><button hidden id="resetDevice">Сбросить HWID</button>
-<div id="secret" hidden><label>Личный ключ<input readonly id="keyValue"></label><p>Ключ виден только сейчас. Сохрани файл в личной папке и никому не передавай. В лаунчере нажми «Войти по ID» и введи оба значения.</p><button class="btn" id="saveId">Сохранить ID и ключ</button></div>
+<div id="profile" hidden><h3 id="displayName"></h3><div id="mail"></div><div id="member"></div><p id="access"></p><div id="hardware"></div><p id="device"></p><button hidden id="resetDevice">Сбросить HWID</button>
+<div id="secret" hidden><label>Личный ключ<input readonly id="keyValue"></label><p>Ключ виден только сейчас. Он нужен также для входа в новом браузере. Сохрани файл в личной папке и никому не передавай. В лаунчере нажми «Войти по ID» и введи оба значения.</p><button class="btn" id="saveId">Сохранить ID и ключ</button></div>
 <a class="btn ghost" download href="CraftVisuals-Setup.exe">Скачать лаунчер</a><button id="leave">Выйти</button></div>
 <p role="status" id="msg"></p>
 </dialog>
@@ -73,5 +83,6 @@ buttons.forEach(b=>b.onclick=()=>{buttons.forEach(i=>i.setAttribute('aria-presse
 const snow=document.querySelector('.snow');
 for(let i=0;i<78;i++){let s=document.createElement('i'),size=1+Math.random()*3;s.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*106+'%;opacity:'+(.2+.65*Math.random())+';animation-duration:'+(9+Math.random()*14)+'s;animation-delay:-'+Math.random()*23+'s';snow.append(s)}
 </script><script src="plans.js"></script></body></html>
+
 
 
