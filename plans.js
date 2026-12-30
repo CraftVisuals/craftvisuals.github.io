@@ -1,5 +1,5 @@
 (()=>{
-const $=id=>document.getElementById(id), modal=$('account'), free=Date.now()<Date.parse('2027-01-29T00:00:00+03:00');
+const $=id=>document.getElementById(id), modal=$('account');
 const endpoint='https://craftvisuals-id.mistybread131072.chatgpt.site/v1/account',labels={none:'Без подписки',month:'1 месяц',quarter:'3 месяца',forever:'Навсегда'};
 let session=null,waiting=false,audio,sound=true;
 try{sound=localStorage.getItem('cv-sound')!=='off'}catch{}
@@ -20,7 +20,33 @@ function tone(notes){
 }
 soundState();
 $('sound').onclick=()=>{sound=!sound;soundState();try{localStorage.setItem('cv-sound',sound?'on':'off')}catch{}tone([660])};
-$('signupNote').textContent='Регистрация бесплатна. Подписку можно выбрать позже.';
+function offer(free){
+ $('signupNote').textContent=free?'До 20 января 2027, 00:00 МСК скачивание и игра бесплатны. Карта не нужна.':'Регистрация бесплатна. Для скачивания нужна подписка.';
+ if(!$('offer'))return;
+ $('offer').textContent=free?'Бесплатно до 20 января':'Выбери подписку';
+ $('terms').textContent=free?'Войди или создай профиль и скачай лаунчер за 0 ₽. Акция заканчивается 20 января 2027 года в 00:00 по Москве.':'Регистрация бесплатна. Скачивание и игра доступны с оплаченной подпиской.';
+ $('disclosure').textContent=free?'Все три варианта дают одинаковый временный доступ. После акции подписка не оформляется и деньги не списываются. Сброс HWID оплачивается отдельно.':'Без автоматических списаний. Доступность оплаты указана в профиле.';
+ $('heroSignup').textContent=session?'Мой профиль':free?'Скачать бесплатно':'Создать профиль';
+ document.querySelectorAll('[data-plan]').forEach(b=>{
+   const price=b.previousElementSibling,regular=price.dataset.rub;
+   price.replaceChildren();
+   if(free){const old=document.createElement('del');old.textContent=regular+' ₽';price.append(old,' ')}
+   const value=document.createElement('strong');value.textContent=(free?'0':regular)+' ₽';price.append(value);
+   b.textContent=free?'Получить доступ':'Выбрать';
+ });
+}
+let deadline;
+async function syncOffer(){
+ try{
+   const response=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:'{"action":"offer"}'});
+   if(!response.ok)return;
+   const data=await response.json();if(typeof data.free!=='boolean')return;
+   offer(data.free);clearTimeout(deadline);
+   if(data.free)deadline=setTimeout(()=>{syncOffer();if(session)shop('status')},Math.min(2147483000,data.remaining+500));
+ }catch{}
+}
+offer(Date.now()<Date.parse('2027-01-20T00:00:00+03:00'));
+syncOffer();
 $('navProfile').onclick=e=>{e.preventDefault();open('signinForm')};
 $('heroSignup').onclick=e=>{e.preventDefault();open('signup')};
 $('switchLogin').onclick=()=>{if(!waiting){$('signinForm').elements.email.value=$('signup').elements.email.value;open('signinForm')}};
@@ -28,14 +54,16 @@ $('switchSignup').onclick=()=>open('signup');
 function renderShop(a){
  Object.assign(session,a);
  const lifetime=a.paid&&a.plan==='forever';
- $('access').textContent=a.paid?(lifetime?'Бессрочная подписка':'Оплачено до '+new Date(a.until).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК'):session.free?'Бесплатный период для старых аккаунтов до 29 января 2027, 00:00 МСК. Для скачивания нужна оплаченная подписка.':'Без подписки';
+ offer(a.free);
+ $('access').textContent=a.paid?(lifetime?'Бессрочная подписка':'Оплачено до '+new Date(a.until).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК'):a.free?'Бесплатный доступ до 20 января 2027, 00:00 МСК.':'Без подписки';
  $('device').textContent=a.bound?'ПК привязан. После сброса войди с нового ПК.':'Привяжи ПК при первом входе в лаунчер.';
  if(!a.bound)$('hardware').textContent='HWID не привязан';
- $('download').hidden=!a.paid;
- $('buy').hidden=$('options').hidden=lifetime;
+ $('download').hidden=!(a.paid||a.free);
+ $('download').textContent=a.free?'Скачать бесплатно · Windows x64':'Скачать лаунчер';
+ $('buy').hidden=$('options').hidden=lifetime||a.free;
  $('buy').disabled=$('unbind').disabled=!a.enabled;
  $('unbind').hidden=!a.bound;
- $('paymentNote').textContent=a.enabled?'Разовая оплата через Robokassa. После оплаты обнови статус.':'Приём платежей пока не подключён. Деньги не списываются.';
+ $('paymentNote').textContent=a.free?'Карта не нужна. Сброс HWID в акцию не входит.':a.enabled?'Разовая оплата через Robokassa. После оплаты обнови статус.':'Приём платежей пока не подключён. Деньги не списываются.';
 }
 async function shop(action,sku){
  if(!session||waiting)return;

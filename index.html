@@ -30,10 +30,10 @@
 <div class="over">Подписка CraftVisuals</div>
 <h2 id="offer">Выбери подписку</h2>
 <p id="terms">Создай бесплатный профиль без выбора тарифа. Установщик доступен только при действующей оплаченной подписке.</p>
-<div class="grid offers standard">
-<article><h3>1 месяц</h3><div><strong style="display:inline">79 ₽</strong></div><button data-plan="month">Выбрать месяц</button></article>
-<article><h3>3 месяца</h3><div><strong style="display:inline">250 ₽</strong></div><button data-plan="quarter">Выбрать 3 месяца</button></article>
-<article><h3>Навсегда</h3><div><strong style="display:inline">400 ₽</strong></div><button data-plan="forever">Выбрать навсегда</button></article>
+<div class="grid offers">
+<article><h3>1 месяц</h3><div data-rub="79"><strong>79 ₽</strong></div><button data-plan="month">Выбрать месяц</button></article>
+<article><h3>3 месяца</h3><div data-rub="250"><strong>250 ₽</strong></div><button data-plan="quarter">Выбрать 3 месяца</button></article>
+<article><h3>Навсегда</h3><div data-rub="400"><strong>400 ₽</strong></div><button data-plan="forever">Выбрать навсегда</button></article>
 </div>
 <p class="note" id="disclosure">Автоматических списаний нет. Доступность оплаты указана в профиле.</p>
 <button class="btn" id="register">Регистрация</button> <button class="btn ghost" id="signin">Войти</button>
@@ -62,11 +62,11 @@
 <form id="login"><label>Твой ID<input name="id" placeholder="CV-XXXXXXXXXXXX" required maxlength="15" autocomplete="username"></label>
 <label>Личный ключ<input type="password" name="key" autocomplete="current-password" maxlength="48" required></label>
 <button class="btn">Войти</button></form>
-<div id="profile" hidden><h3 id="displayName"></h3><div id="mail"></div><div id="member"></div><p id="access"></p><div id="hardware"></div><p id="device"></p><button hidden id="resetDevice">Сбросить HWID</button>
+<div id="profile" hidden><h3 id="displayName"></h3><div id="mail"></div><div id="member"></div><p id="access"></p><button class="btn" id="download" hidden>Скачать лаунчер</button><div id="hardware"></div><p id="device"></p><button hidden id="resetDevice">Сбросить HWID</button>
 <div id="secret" hidden><label>Личный ключ<input readonly id="keyValue"></label><p>Ключ виден только сейчас. Он нужен также для входа в новом браузере. Сохрани файл в личной папке и никому не передавай. В лаунчере нажми «Войти по ID» и введи оба значения.</p><button class="btn" id="saveId">Сохранить ID и ключ</button></div>
 <button type="button" class="secondary" hidden id="replaceKey">Не сохранил ключ? Выпустить новый</button>
 <div id="shop">
-<button class="btn" id="download" hidden>Скачать лаунчер</button>
+
 <label id="options">Подписка<select id="sku"><option value="month">1 месяц · 79 ₽</option><option value="quarter">3 месяца · 250 ₽</option><option value="forever">Навсегда · 400 ₽</option></select></label>
 <button class="btn" id="buy">Перейти к оплате</button>
 <button class="btn ghost" hidden id="unbind">Сбросить HWID · 59 ₽</button>
@@ -77,7 +77,7 @@
 <a hidden id="backup" class="btn ghost" rel="noopener" target="_blank" href="https://craftvisuals-id.mistybread131072.chatgpt.site/profile#register">Запасная форма CraftVisuals ID</a>
 </dialog>
 <section id="install"><div class="over">Первый запуск</div><h2>Как начать играть</h2><div class="grid">
-<article><b>01</b><h3>Создай профиль</h3><p>Зарегистрируйся бесплатно и сохрани личный ключ. После оплаты подписки скачай установщик из профиля.</p></article>
+<article><b>01</b><h3>Создай профиль</h3><p>Зарегистрируйся бесплатно и сохрани личный ключ. Скачай установщик из профиля, когда доступ активен.</p></article>
 <article><b>02</b><h3>Выбери сборку</h3><p>Запусти установщик. В лаунчере нажми «Войти по ID», введи оба значения и выбери Fabric 1.21.11.</p></article>
 <article><b>03</b><h3>Нажми «Играть»</h3><p>Лаунчер загрузит Java 21 и файлы игры. На экране специальных возможностей нажми «Продолжить».</p></article></div></section>
 <section id="faq"><div class="over">Помощь</div><h2>Частые вопросы</h2>
@@ -93,7 +93,8 @@ const buttons=document.querySelectorAll('button[data-img]'),photo=document.query
 buttons.forEach(b=>b.onclick=()=>{buttons.forEach(i=>i.setAttribute('aria-pressed',String(i===b)));photo.src=document.querySelector('#zoom').href=b.dataset.img;photo.alt=b.firstChild.textContent});
 const snow=document.querySelector('.snow');
 for(let i=0;i<78;i++){let s=document.createElement('i'),size=1+Math.random()*3;s.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*106+'%;opacity:'+(.2+.65*Math.random())+';animation-duration:'+(9+Math.random()*14)+'s;animation-delay:-'+Math.random()*23+'s';snow.append(s)}
-</script><script src="plans.js?v=6"></script></body></html>
+</script><script src="plans.js?v=7"></script></body></html>
+
 
 
 
