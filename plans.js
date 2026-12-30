@@ -164,7 +164,16 @@ async function submit(e){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
  let received=false;
  try{
- const send=body=>fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+ const send=async body=>{
+   const request={method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal};
+   try{
+     const first=await fetch(endpoint,request);
+     if(![502,503,504].includes(first.status))return first;
+   }catch(error){if(controller.signal.aborted)throw error}
+   $('msg').textContent='Связь прервалась. Повторяем запрос…';
+   await new Promise(resolve=>setTimeout(resolve,1400));
+   return fetch(endpoint,request);
+ };
  let res=await send(payload);
  const existing=create&&res.status===409;
  if(existing){
@@ -183,6 +192,8 @@ async function submit(e){
  }
  received=true;
  if(!res.ok){tone([330,247]);
+   if(res.status>=500)$('backup').hidden=location.hostname!=='craftvisuals.github.io';
+   if(res.status===429&&create&&!existing){$('msg').textContent='Сейчас много регистраций. Повтори через минуту.';return}
    if(res.status===403){$('challenge').hidden=false;$('signinForm').elements.key.focus()}
    $('msg').textContent=({400:'Проверь поля формы.',401:'Проверь данные для входа.',403:'Введи личный ключ. Привязка игры не изменится.',409:'Не удалось создать аккаунт. Если почта уже зарегистрирована, войди в профиль.',429:'Повтори попытку через пять минут.'})[res.status]||'Сервис временно недоступен.';return
  }

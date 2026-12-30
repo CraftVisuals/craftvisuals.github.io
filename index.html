@@ -14,7 +14,7 @@
 <body>
 <nav><a class="brand" href="#top"><img src="CV.ico" alt="">CraftVisuals</a><div class="links"><a href="#gallery">Возможности</a><a href="#install">Установка</a><a href="#plans">Подписки</a><button id="accountLink">Войти</button></div><a class="btn small" href="#login" id="navProfile">Профиль</a></nav>
 <header id="top" class="hero"><div class="snow" aria-hidden="true"></div><article>
-<div class="over">Winter Edition &nbsp; / &nbsp; 1.0.1</div>
+<div class="over">Winter Edition &nbsp; / &nbsp; 1.0.2</div>
 <h1>Craft<span>Visuals</span></h1>
 <p>Выбери лаунчер для Minecraft Java или набор с HUD и эффектами для Bedrock.</p>
 <div class="row"><a class="btn" href="#register" id="heroSignup">Создать профиль</a><a class="btn ghost" href="#gallery">Смотреть скриншоты</a></div>
@@ -47,7 +47,7 @@
 <label>Пароль<input type="password" name="password" autocomplete="new-password" placeholder="Минимум 8 символов" minlength="8" maxlength="128" required></label>
 
 <p id="signupNote"></p>
-<p>Первый вход в лаунчер привяжет ID к установке Windows. Сброс HWID стоит 59 ₽.</p><p>Используй игровой псевдоним и отдельный пароль. Имя и почта сохраняются для входа в профиль. Сохрани ID и ключ для лаунчера и подтверждения нового браузера. До первой привязки и оплаты можно заменить потерянный ключ в профиле.</p>
+<p>Первый вход в лаунчер привяжет ID к установке Windows. Сброс HWID стоит 59 ₽.</p><p>Используй игровой псевдоним и отдельный пароль. Имя и почта сохраняются для входа в профиль. В лаунчере используй почту и пароль. Сохрани ID и ключ для резервного входа и подтверждения нового браузера. До первой привязки и оплаты можно заменить потерянный ключ в профиле.</p>
 <button class="btn">Создать ID</button>
 <button type="button" class="secondary" id="switchLogin">Уже есть аккаунт? Войти</button>
 </form>
@@ -63,7 +63,7 @@
 <label>Личный ключ<input type="password" name="key" autocomplete="current-password" maxlength="48" required></label>
 <button class="btn">Войти</button></form>
 <div id="profile" hidden><h3 id="displayName"></h3><div id="mail"></div><div id="member"></div><p id="access"></p><button class="btn" id="download" hidden>Скачать лаунчер</button><button class="btn ghost" id="bedrock" hidden>Скачать Bedrock · .mcaddon</button><p id="packHelp" hidden>Открой файл в Bedrock. Активируй CraftVisuals и ресурсы Frost UI в своём мире. Для меню дважды присядь с пустой рукой.</p><div id="hardware"></div><p id="device"></p><button hidden id="resetDevice">Сбросить HWID</button>
-<div id="secret" hidden><label>Личный ключ<input readonly id="keyValue"></label><p>Ключ виден только сейчас. Он нужен также для входа в новом браузере. Сохрани файл в личной папке и никому не передавай. В лаунчере нажми «Войти по ID» и введи оба значения.</p><button class="btn" id="saveId">Сохранить ID и ключ</button></div>
+<div id="secret" hidden><label>Личный ключ<input readonly id="keyValue"></label><p>Ключ виден только сейчас. Он нужен также для входа в новом браузере. Сохрани файл в личной папке и никому не передавай. В лаунчере можно войти по почте и паролю или ввести ID и ключ.</p><button class="btn" id="saveId">Сохранить ID и ключ</button></div>
 <button type="button" class="secondary" hidden id="replaceKey">Не сохранил ключ? Выпустить новый</button>
 <div id="shop">
 
@@ -87,7 +87,7 @@
 </div></dialog>
 <section id="install"><div class="over">Первый запуск</div><h2>Как начать играть в Java</h2><div class="grid">
 <article><b>01</b><h3>Создай профиль</h3><p>Зарегистрируйся бесплатно и сохрани личный ключ. Скачай установщик из профиля, когда доступ активен.</p></article>
-<article><b>02</b><h3>Выбери сборку</h3><p>Запусти установщик. В лаунчере нажми «Войти по ID», введи оба значения и выбери Fabric 1.21.11.</p></article>
+<article><b>02</b><h3>Выбери сборку</h3><p>Запусти установщик. Нажми «Войти», введи почту и пароль от сайта и выбери Fabric 1.21.11.</p></article>
 <article><b>03</b><h3>Нажми «Играть»</h3><p>Лаунчер загрузит Java 21 и файлы игры. На экране специальных возможностей нажми «Продолжить».</p></article></div></section>
 <section id="bedrock-info">
 <div class="over">Bedrock Edition · 1.1.0</div>
@@ -101,7 +101,7 @@
 <details><summary>Можно ли играть на серверах?</summary><p>Да, можно играть с друзьями на серверах, где не требуется вход через Microsoft. Выбери версию Minecraft, которую поддерживает сервер, открой «Сетевая игра» и добавь его адрес. Перед подключением проверь правила сервера. На многих серверах автоматизация боя и движения запрещена.</p></details>
 <details><summary>Где хранятся миры и настройки?</summary><p>Выбери нужный профиль и нажми «Папка игры». Миры находятся в saves, моды в mods, настройки в config. У каждого профиля своя папка.</p></details>
 <details><summary>Что делать, если загрузка прервалась?</summary><p>Проверь подключение к интернету и снова нажми «Играть». Лаунчер проверит сохранённые файлы и скачает недостающие.</p></details>
-<details><summary>Почему Windows показывает предупреждение?</summary><p>Установщик версии 1.0.1 не имеет цифровой подписи. Для проверки файла доступна <a style="color:#89cbff" href="SHA256.txt">контрольная сумма SHA-256</a>.</p></details>
+<details><summary>Почему Windows показывает предупреждение?</summary><p>Установщик версии 1.0.2 не имеет цифровой подписи. Для проверки файла доступна <a style="color:#89cbff" href="SHA256.txt">контрольная сумма SHA-256</a>.</p></details>
 </section></main>
 <footer><a href="#top" class="brand"><img src="CV.ico" alt="">CraftVisuals</a><span>Создатель — <strong style="color:#9edbff">Aphas09</strong></span><span>Независимый проект. Не связан с Mojang или Microsoft.</span><a href="#top">Наверх ↑</a></footer>
 <script>
@@ -109,7 +109,7 @@ const buttons=document.querySelectorAll('button[data-img]'),photo=document.query
 buttons.forEach(b=>b.onclick=()=>{buttons.forEach(i=>i.setAttribute('aria-pressed',String(i===b)));photo.src=document.querySelector('#zoom').href=b.dataset.img;photo.alt=b.firstChild.textContent});
 const snow=document.querySelector('.snow');
 for(let i=0;i<78;i++){let s=document.createElement('i'),size=1+Math.random()*3;s.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*106+'%;opacity:'+(.2+.65*Math.random())+';animation-duration:'+(9+Math.random()*14)+'s;animation-delay:-'+Math.random()*23+'s';snow.append(s)}
-</script><script src="plans.js?v=11"></script></body></html>
+</script><script src="plans.js?v=12"></script></body></html>
 
 
 
