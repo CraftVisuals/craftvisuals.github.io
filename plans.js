@@ -2,6 +2,30 @@
 const $=id=>document.getElementById(id), modal=$('account');
 const endpoint='https://craftvisuals-id.mistybread131072.chatgpt.site/v1/account',labels={none:'Без подписки',month:'1 месяц',quarter:'3 месяца',forever:'Навсегда'};
 let session=null,waiting=false,audio,sound=true;
+const update=$('updateLauncher'),releaseNote=$('releaseNote'),storageKey='cv-launcher-sha256';
+let latest='',downloaded='',updating=false;
+try{downloaded=localStorage.getItem(storageKey)||''}catch{}
+function showRelease(){
+ const same=!!latest&&latest===downloaded,newer=!!downloaded&&!!latest&&!same;
+ update.textContent=same?'Скачать снова':'Обновить';
+ update.classList.toggle('available',newer);
+ releaseNote.textContent=same?'Последний установщик уже скачивали в этом браузере.':newer?'Доступна новая сборка CraftVisuals для Windows.':'Уже есть лаунчер? Обнови его через профиль.';
+ $('download').textContent=same?'Скачать Java повторно':newer||updating||session?.bound?'Обновить CraftVisuals':'Скачать Java · Windows x64';
+}
+async function checkRelease(){
+ if(document.hidden)return;
+ try{
+   const r=await fetch('./SHA256.txt',{cache:'no-store'});
+   if(!r.ok)return;
+   const match=(await r.text()).trim().match(/^([a-f0-9]{64})\s+CraftVisuals-Setup\.exe$/i);
+   if(match){latest=match[1].toUpperCase();showRelease()}
+ }catch{}
+}
+update.onclick=e=>{e.preventDefault();updating=true;showRelease();open('signinForm')};
+modal.addEventListener('close',()=>{updating=false;showRelease()});
+document.addEventListener('visibilitychange',checkRelease);
+window.addEventListener('storage',e=>{if(e.key===storageKey){downloaded=e.newValue||'';showRelease()}});
+checkRelease();setInterval(checkRelease,300000);
 try{sound=localStorage.getItem('cv-sound')!=='off'}catch{}
 function soundState(){
  $('sound').textContent=sound?'Звук включён':'Звук выключен';
@@ -61,7 +85,7 @@ function renderShop(a){
  if(a.bound&&!a.hwid&&$('hardware').textContent.includes('не привязан'))$('hardware').textContent='HWID привязан';
  if(!a.bound)$('hardware').textContent='HWID не привязан';
  $('packHelp').hidden=$('bedrock').hidden=$('download').hidden=!(a.paid||a.free);
- $('download').textContent=a.free?'Скачать Java · Windows x64':'Скачать Java · Windows x64';
+ showRelease();
  $('buy').hidden=$('options').hidden=lifetime||a.free;
  $('buy').disabled=!a.enabled;
  $('unbind').hidden=false;
@@ -79,7 +103,22 @@ async function shop(action,sku){
  $('msg').textContent='';
  $('backup').hidden=true;
  if(action==='download'||action==='bedrock'){
- const blob=await r.blob();const link=document.createElement('a');link.download=action==='bedrock'?'CraftVisuals-Bedrock.mcaddon':'CraftVisuals-Setup.exe';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return;
+ const blob=await r.blob();
+ let hash='';
+ if(action==='download'){
+   await checkRelease();
+   hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+   if(latest&&latest!==hash){$('msg').textContent='Версии на сайте и сервере пока не совпадают. Повтори через минуту.';return}
+ }
+ if(session!==owner)return;
+ const link=document.createElement('a');link.download=action==='bedrock'?'CraftVisuals-Bedrock.mcaddon':'CraftVisuals-Setup.exe';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ if(hash){
+   downloaded=hash;
+   try{localStorage.setItem(storageKey,hash)}catch{}
+   showRelease();
+   $('msg').textContent='Закрой лаунчер и запусти CraftVisuals-Setup.exe. Миры и настройки сохранятся.';
+ }
+ return;
  }
  const data=await r.json();
  if(action==='status'){renderShop(data);return}
