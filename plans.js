@@ -153,6 +153,7 @@ $('bedrock').onclick=()=>shop('bedrock');$('download').onclick=()=>shop('downloa
 function open(view,plan){
  if(waiting)return;
  if(plan)$('sku').value=plan; if(session)view='profile';
+ $('rememberRow').hidden=view==='profile';
  $('accountTitle').textContent={signup:'Регистрация',signinForm:'Вход в профиль',login:'Вход по ID',profile:'Мой профиль'}[view];
  for(let k of ['signup','login','signinForm','profile'])$(k).hidden=k!==view;
 
@@ -178,7 +179,53 @@ $('resetDevice').onclick=async()=>{
  }catch{$('msg').textContent='Связь прервалась. Сохрани возможный новый ключ и проверь вход.';$('secret').hidden=false;$('keyValue').value=nextKey}
  finally{waiting=false}
 };
-$('leave').onclick=()=>{session=null;$('accountLink').textContent=$('signin').textContent='Войти';modal.close()};
+const remembered='cv-remember-v1';
+let authEpoch=0;
+function markRemembered(value){
+ try{if(value)localStorage.setItem(remembered,'yes');else localStorage.removeItem(remembered)}catch{}
+}
+function clearLogin(){
+ authEpoch++;
+ session=null;
+ if($('accountLink'))$('accountLink').textContent='Войти';
+ $('signin').textContent='Войти';
+ $('secret').hidden=true;$('keyValue').value='';
+ if(modal.open)modal.close();
+ syncOffer();
+}
+function requestSession(body){
+ return fetch(endpoint,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,signal:AbortSignal.timeout(15000)});
+}
+async function restore(){
+ const epoch=authEpoch;
+ try{
+   const browser=localStorage.getItem('cv-browser');
+   if(!browser||!localStorage.getItem(remembered)||session||waiting)return;
+   const response=await requestSession({action:'resume',browser});
+   if(epoch!==authEpoch||waiting||session)return;
+   if(response.status===401){markRemembered(false);return}
+   if(!response.ok)return;
+   const a=await response.json();
+   if(epoch!==authEpoch||waiting||session||!a.id||!a.token)return;
+   session={id:a.id,canReset:a.canReset};
+   $('member').textContent=a.id;$('mail').textContent=a.email||'Аккаунт без почты';
+   $('displayName').textContent=a.name||'Игрок';
+   $('hardware').textContent=a.hwid||'HWID ещё не привязан';
+   $('signin').textContent='Мой профиль';
+   if($('accountLink'))$('accountLink').textContent='Мой профиль';
+   $('secret').hidden=true;$('keyValue').value='';
+   $('replaceKey').hidden=a.bound||a.paid||!a.email;
+   renderShop(a);
+   if(modal.open)open('profile');
+ }catch{}
+}
+window.addEventListener('online',restore);
+window.addEventListener('storage',e=>{if(e.key===remembered&&!e.newValue)clearLogin()});
+$('leave').onclick=()=>{
+ const token=session?.token;
+ markRemembered(false);clearLogin();
+ requestSession({action:'logout',token}).catch(()=>{});
+};
 $('saveId').onclick=()=>{
 const link=document.createElement('a');
  link.href=URL.createObjectURL(new Blob(['CraftVisuals ID\r\n'+session.id+'\r\n'+$('keyValue').value+'\r\nНе передавай этот файл другим игрокам.'],{type:'text/plain;charset=utf-8'}));
@@ -187,8 +234,10 @@ const link=document.createElement('a');
 async function submit(e){
  e.preventDefault();if(waiting)return;
  const form=e.currentTarget,create=form.id==='signup',old=form.id==='login';
+ authEpoch++;
  tone([440]);const payload=Object.fromEntries(new FormData(form));
  payload.action=create?'register':old?'login':'signin';
+ payload.remember=$('rememberMe').checked;
  if(old)payload.id=payload.id.trim().toUpperCase();
  if(payload.key)payload.key=payload.key.trim().toLowerCase();
  try{
@@ -204,7 +253,7 @@ async function submit(e){
  let received=false;
  try{
  const send=async body=>{
-   const request={method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal};
+   const request={method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal};
    try{
      const first=await fetch(endpoint,request);
      if(![502,503,504].includes(first.status))return first;
@@ -237,6 +286,7 @@ async function submit(e){
    $('msg').textContent=({400:'Проверь поля формы.',401:'Проверь данные для входа.',403:'Введи личный ключ. Привязка игры не изменится.',409:'Не удалось создать аккаунт. Если почта уже зарегистрирована, войди в профиль.',429:'Повтори попытку через пять минут.'})[res.status]||'Сервис временно недоступен.';return
  }
  const a=await res.json();if(!a.id||!labels[a.plan])throw Error();
+ markRemembered(payload.remember&&!!payload.browser);
  if(create&&a.key){$('keyValue').value=a.key;$('secret').hidden=false}
  $('displayName').textContent=a.name||'Игрок';
  $('mail').textContent=a.email||'Аккаунт без почты';
@@ -266,7 +316,7 @@ $('replaceKey').onclick=async()=>{
  finally{waiting=false}
 };
 function route(){if(location.hash==='#register')open('signup');else if(location.hash==='#login')open('signinForm')}
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);route();restore();
 })();
 
 
