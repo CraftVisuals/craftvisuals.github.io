@@ -21,8 +21,10 @@ function tone(notes){
 soundState();
 $('sound').onclick=()=>{sound=!sound;soundState();try{localStorage.setItem('cv-sound',sound?'on':'off')}catch{}tone([660])};
 $('signupNote').textContent='Регистрация бесплатна. Подписку можно выбрать позже.';
-$('navProfile').onclick=()=>open('signinForm');
-$('heroSignup').onclick=()=>open('signup');
+$('navProfile').onclick=e=>{e.preventDefault();open('signinForm')};
+$('heroSignup').onclick=e=>{e.preventDefault();open('signup')};
+$('switchLogin').onclick=()=>{if(!waiting){$('signinForm').elements.email.value=$('signup').elements.email.value;open('signinForm')}};
+$('switchSignup').onclick=()=>open('signup');
 function renderShop(a){
  Object.assign(session,a);
  const lifetime=a.paid&&a.plan==='forever';
@@ -44,6 +46,7 @@ async function shop(action,sku){
  if(session!==owner)return;
  if(!r.ok){$('msg').textContent=r.status===401?'Сеанс истёк. Выйди и войди снова.':r.status===402?'Для скачивания нужна подписка.':'Операция недоступна. Обнови статус.';return}
  $('msg').textContent='';
+ $('backup').hidden=true;
  if(action==='download'){
  const blob=await r.blob();const link=document.createElement('a');link.download='CraftVisuals-Setup.exe';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return;
  }
@@ -88,7 +91,7 @@ $('resetDevice').onclick=async()=>{
 };
 $('leave').onclick=()=>{session=null;$('accountLink').textContent=$('signin').textContent='Войти';modal.close()};
 $('saveId').onclick=()=>{
- const link=document.createElement('a');
+const link=document.createElement('a');
  link.href=URL.createObjectURL(new Blob(['CraftVisuals ID\r\n'+session.id+'\r\n'+$('keyValue').value+'\r\nНе передавай этот файл другим игрокам.'],{type:'text/plain;charset=utf-8'}));
  link.download=session.id+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
 };
@@ -104,14 +107,21 @@ async function submit(e){
    if(!token){token=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('cv-browser',token)}
    payload.browser=token;
  }catch{}
- waiting=true;form.querySelector('button').disabled=true;$('msg').textContent='Проверяем данные…';
+ if(create&&payload.name.trim().length<2){$('msg').textContent='Введи минимум два символа в имени.';form.elements.name.focus();return}
+ if(!old&&Array.from(payload.password).length<8){$('msg').textContent='В пароле нужно хотя бы 8 символов.';form.elements.password.focus();return}
+ waiting=true;form.querySelector('button').disabled=true;$('msg').textContent=create?'Создаём профиль…':'Проверяем данные…';
+ $('backup').hidden=true;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+ let received=false;
  try{
- const res=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});
+ const res=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+ received=true;
  if(!res.ok){tone([330,247]);
    if(res.status===403){$('challenge').hidden=false;form.elements.key.focus()}
    $('msg').textContent=({400:'Проверь поля формы.',401:'Проверь данные для входа.',403:'Введи личный ключ. Привязка игры не изменится.',409:'Не удалось создать аккаунт. Если почта уже зарегистрирована, войди в профиль.',429:'Повтори попытку через пять минут.'})[res.status]||'Сервис временно недоступен.';return
  }
  const a=await res.json();if(!a.id||!labels[a.plan])throw Error();
+ if(create&&a.key){$('keyValue').value=a.key;$('secret').hidden=false}
  $('displayName').textContent=a.name||'Игрок';
  $('mail').textContent=a.email||'Аккаунт без почты';
  $('hardware').textContent=a.hwid||'HWID ещё не привязан';
@@ -119,10 +129,14 @@ async function submit(e){
  tone(create?[523,659,784]:[587,784]);session={id:a.id,key:a.key||payload.key,canReset:a.canReset};$('member').textContent=a.id;$('accountLink').textContent=$('signin').textContent='Мой профиль';
  renderShop(a);
  $('secret').hidden=!create;$('keyValue').value=a.key||'';$('login').reset();waiting=false;open('profile')
- }catch{$('msg').textContent='Нет связи с сервером. Проверь интернет и повтори попытку.'}
- finally{waiting=false;form.querySelector('button').disabled=false}
+ }catch{
+ $('msg').textContent=(controller.signal.aborted?'Сервер не ответил за 45 секунд.':received?'Сервер ответил, но профиль не открылся.':'Не удалось соединиться с CraftVisuals ID.')+(create?' Если ты уже нажимал «Создать ID», попробуй войти по почте.':' Попробуй ещё раз.');
+ $('backup').hidden=location.hostname!=='craftvisuals.github.io';
+ }finally{clearTimeout(timer);waiting=false;form.querySelector('button').disabled=false}
 }
 $('signinForm').onsubmit=$('signup').onsubmit=$('login').onsubmit=submit;
+function route(){if(location.hash==='#register')open('signup');else if(location.hash==='#login')open('signinForm')}
+addEventListener('hashchange',route);route();
 })();
 
 
