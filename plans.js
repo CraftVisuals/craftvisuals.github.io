@@ -52,18 +52,21 @@ $('heroSignup').onclick=e=>{e.preventDefault();open('signup')};
 $('switchLogin').onclick=()=>{if(!waiting){$('signinForm').elements.email.value=$('signup').elements.email.value;open('signinForm')}};
 $('switchSignup').onclick=()=>open('signup');
 function renderShop(a){
+ const released=session.bound===true&&!a.bound;
  Object.assign(session,a);
  const lifetime=a.paid&&a.plan==='forever';
  offer(a.free);
  $('access').textContent=a.paid?(lifetime?'Бессрочная подписка':'Оплачено до '+new Date(a.until).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК'):a.free?'Бесплатный доступ до 20 января 2027, 00:00 МСК.':'Без подписки';
- $('device').textContent=a.bound?'ПК привязан. После сброса войди с нового ПК.':'Привяжи ПК при первом входе в лаунчер.';
+ $('device').textContent=a.bound?'ПК привязан. Для смены компьютера нужен сброс HWID.':released?'Привязка снята. Теперь войди в лаунчер на новом ПК.':'При первом входе в лаунчер ПК привяжется автоматически. Если уже вошёл, нажми «Обновить статус».';
+ if(a.bound&&!a.hwid&&$('hardware').textContent.includes('не привязан'))$('hardware').textContent='HWID привязан';
  if(!a.bound)$('hardware').textContent='HWID не привязан';
  $('download').hidden=!(a.paid||a.free);
  $('download').textContent=a.free?'Скачать бесплатно · Windows x64':'Скачать лаунчер';
  $('buy').hidden=$('options').hidden=lifetime||a.free;
- $('buy').disabled=$('unbind').disabled=!a.enabled;
- $('unbind').hidden=!a.bound;
- $('paymentNote').textContent=a.free?'Карта не нужна. Сброс HWID в акцию не входит.':a.enabled?'Разовая оплата через Robokassa. После оплаты обнови статус.':'Приём платежей пока не подключён. Деньги не списываются.';
+ $('buy').disabled=!a.enabled;
+ $('unbind').hidden=false;
+ $('unbind').disabled=!a.bound||!a.enabled;
+ $('paymentNote').textContent=!a.enabled?'Приём платежей пока не подключён. Сброс HWID за 59 ₽ недоступен.':a.bound?'Разовый платёж 59 ₽ через Robokassa. После подтверждения оплаты привязка снимется автоматически. Подписка сохранится.':'Сброс не нужен, пока нет привязанного ПК.';
 }
 async function shop(action,sku){
  if(!session||waiting)return;
