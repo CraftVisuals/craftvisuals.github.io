@@ -114,10 +114,26 @@ async function submit(e){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
  let received=false;
  try{
- const res=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+ const send=body=>fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+ let res=await send(payload);
+ const existing=create&&res.status===409;
+ if(existing){
+   $('msg').textContent='Проверяем, был ли уже создан профиль…';
+   res=await send({...payload,action:'signin'});
+   if(res.status===401||res.status===403){
+     waiting=false;open('signinForm');
+     $('signinForm').elements.email.value=payload.email;
+     if(res.status===403)$('signinForm').elements.password.value=payload.password;
+     $('signup').reset();
+     if(res.status===401){
+       $('msg').textContent='Не удалось войти. Проверь пароль от существующего аккаунта или попробуй регистрацию позже.';
+       $('signinForm').elements.password.focus();return
+     }
+   }
+ }
  received=true;
  if(!res.ok){tone([330,247]);
-   if(res.status===403){$('challenge').hidden=false;form.elements.key.focus()}
+   if(res.status===403){$('challenge').hidden=false;$('signinForm').elements.key.focus()}
    $('msg').textContent=({400:'Проверь поля формы.',401:'Проверь данные для входа.',403:'Введи личный ключ. Привязка игры не изменится.',409:'Не удалось создать аккаунт. Если почта уже зарегистрирована, войди в профиль.',429:'Повтори попытку через пять минут.'})[res.status]||'Сервис временно недоступен.';return
  }
  const a=await res.json();if(!a.id||!labels[a.plan])throw Error();
@@ -128,16 +144,31 @@ async function submit(e){
  $('signup').reset();$('signinForm').reset();$('challenge').hidden=true;
  tone(create?[523,659,784]:[587,784]);session={id:a.id,key:a.key||payload.key,canReset:a.canReset};$('member').textContent=a.id;$('accountLink').textContent=$('signin').textContent='Мой профиль';
  renderShop(a);
- $('secret').hidden=!create;$('keyValue').value=a.key||'';$('login').reset();waiting=false;open('profile')
+ $('secret').hidden=!a.key;$('keyValue').value=a.key||'';$('login').reset();waiting=false;open('profile');
+ $('replaceKey').hidden=!!a.key||a.bound||a.paid||!a.email;
+ if(existing)$('msg').textContent='Профиль уже был создан. Ты вошёл в него.';
  }catch{
  $('msg').textContent=(controller.signal.aborted?'Сервер не ответил за 45 секунд.':received?'Сервер ответил, но профиль не открылся.':'Не удалось соединиться с CraftVisuals ID.')+(create?' Если ты уже нажимал «Создать ID», попробуй войти по почте.':' Попробуй ещё раз.');
  $('backup').hidden=location.hostname!=='craftvisuals.github.io';
  }finally{clearTimeout(timer);waiting=false;form.querySelector('button').disabled=false}
 }
 $('signinForm').onsubmit=$('signup').onsubmit=$('login').onsubmit=submit;
+$('replaceKey').onclick=async()=>{
+ if(waiting||!session||!confirm('Создать новый ключ для непривязанного аккаунта? Старый перестанет работать.'))return;
+ waiting=true;
+ try{
+   const r=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'replaceKey',token:session.token}),signal:AbortSignal.timeout(30000)});
+   if(!r.ok)throw Error();
+   const data=await r.json();if(!data.key)throw Error();
+   $('keyValue').value=session.key=data.key;$('secret').hidden=false;$('replaceKey').hidden=true;
+   $('secret').scrollIntoView({block:'center'});$('msg').textContent='Сохрани новый ключ. Старый больше не действует.';
+ }catch{$('msg').textContent='Не удалось подтвердить замену. Войди снова и проверь привязку.'}
+ finally{waiting=false}
+};
 function route(){if(location.hash==='#register')open('signup');else if(location.hash==='#login')open('signinForm')}
 addEventListener('hashchange',route);route();
 })();
+
 
 
 
