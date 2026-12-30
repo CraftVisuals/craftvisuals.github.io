@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CraftVisuals — лаунчер для Minecraft 1.21.11 и 1.21.4</title>
+<title>CraftVisuals — Minecraft Java и Bedrock</title>
 <meta name="description" content="Скачать CraftVisuals для Windows. Настройка HUD и эффектов Minecraft, управление модами, Fabric, Forge и OptiFine.">
 <link rel="icon" href="CV.ico">
 <style>
@@ -16,9 +16,9 @@
 <header id="top" class="hero"><div class="snow" aria-hidden="true"></div><article>
 <div class="over">Winter Edition &nbsp; / &nbsp; 1.0.1</div>
 <h1>Craft<span>Visuals</span></h1>
-<p>Настрой интерфейс, эффекты и моды под свой стиль игры в Minecraft 1.21.11 и 1.21.4.</p>
+<p>Выбери лаунчер для Minecraft Java или набор с HUD и эффектами для Bedrock.</p>
 <div class="row"><a class="btn" href="#register" id="heroSignup">Создать профиль</a><a class="btn ghost" href="#gallery">Смотреть скриншоты</a></div>
-<div class="note">Windows x64 &nbsp; · &nbsp; 1,19 МБ &nbsp; · &nbsp; <a href="#plans" style="text-decoration:underline;color:white" id="promoLink">Регистрация и вход</a></div></article>
+<div class="note">Java · Windows x64 &nbsp; / &nbsp; Bedrock · .mcpack &nbsp; · &nbsp; <a href="#plans" style="text-decoration:underline;color:white" id="promoLink">Регистрация и вход</a></div></article>
 <a class="more" href="#install">Как установить<svg width="20" height="12"><path d="m2 2 8 8 8-8" stroke="currentColor" fill="none" stroke-width="2"/></svg></a></header>
 <main><section id="gallery"><div class="over">Галерея</div><h2>Что внутри CraftVisuals</h2>
 <figure><a id="zoom" href="game.png" target="_blank" rel="noopener"><img id="photo" alt="Главное меню CraftVisuals" src="game.png"></a><figcaption>
@@ -29,7 +29,7 @@
 <section id="plans">
 <div class="over">Подписка CraftVisuals</div>
 <h2 id="offer">Выбери подписку</h2>
-<p id="terms">Создай бесплатный профиль без выбора тарифа. Установщик доступен только при действующей оплаченной подписке.</p>
+<p id="terms">Создай бесплатный профиль без выбора тарифа. Скачивание после акции доступно по подписке.</p>
 <div class="grid offers">
 <article><h3>1 месяц</h3><div data-rub="79"><strong>79 ₽</strong></div><button data-plan="month">Выбрать месяц</button></article>
 <article><h3>3 месяца</h3><div data-rub="250"><strong>250 ₽</strong></div><button data-plan="quarter">Выбрать 3 месяца</button></article>
@@ -62,7 +62,7 @@
 <form id="login"><label>Твой ID<input name="id" placeholder="CV-XXXXXXXXXXXX" required maxlength="15" autocomplete="username"></label>
 <label>Личный ключ<input type="password" name="key" autocomplete="current-password" maxlength="48" required></label>
 <button class="btn">Войти</button></form>
-<div id="profile" hidden><h3 id="displayName"></h3><div id="mail"></div><div id="member"></div><p id="access"></p><button class="btn" id="download" hidden>Скачать лаунчер</button><div id="hardware"></div><p id="device"></p><button hidden id="resetDevice">Сбросить HWID</button>
+<div id="profile" hidden><h3 id="displayName"></h3><div id="mail"></div><div id="member"></div><p id="access"></p><button class="btn" id="download" hidden>Скачать лаунчер</button><button class="btn ghost" id="bedrock" hidden>Скачать Bedrock · .mcpack</button><p id="packHelp" hidden>Открой файл в Minecraft Bedrock и активируй CraftVisuals в наборах параметров мира. Дважды нажми приседание с пустой рукой.</p><div id="hardware"></div><p id="device"></p><button hidden id="resetDevice">Сбросить HWID</button>
 <div id="secret" hidden><label>Личный ключ<input readonly id="keyValue"></label><p>Ключ виден только сейчас. Он нужен также для входа в новом браузере. Сохрани файл в личной папке и никому не передавай. В лаунчере нажми «Войти по ID» и введи оба значения.</p><button class="btn" id="saveId">Сохранить ID и ключ</button></div>
 <button type="button" class="secondary" hidden id="replaceKey">Не сохранил ключ? Выпустить новый</button>
 <div id="shop">
@@ -85,12 +85,19 @@
 <button type="button" class="btn ghost" id="paymentNo" autofocus>Нет</button>
 <button type="button" class="btn" id="paymentYes">Да</button>
 </div></dialog>
-<section id="install"><div class="over">Первый запуск</div><h2>Как начать играть</h2><div class="grid">
+<section id="install"><div class="over">Первый запуск</div><h2>Как начать играть в Java</h2><div class="grid">
 <article><b>01</b><h3>Создай профиль</h3><p>Зарегистрируйся бесплатно и сохрани личный ключ. Скачай установщик из профиля, когда доступ активен.</p></article>
 <article><b>02</b><h3>Выбери сборку</h3><p>Запусти установщик. В лаунчере нажми «Войти по ID», введи оба значения и выбери Fabric 1.21.11.</p></article>
 <article><b>03</b><h3>Нажми «Играть»</h3><p>Лаунчер загрузит Java 21 и файлы игры. На экране специальных возможностей нажми «Продолжить».</p></article></div></section>
+<section id="bedrock-info">
+<div class="over">Bedrock Edition · 1.0.0</div>
+<h2>CraftVisuals для Bedrock</h2>
+<p>Набор для своего мира в Bedrock 1.21.100 и новее. Включай показатели брони и цели, направление, координаты, скорость, снежный след и звук попадания. Меню открывается двойным нажатием приседания с пустой рукой.</p>
+<div class="row"><a class="btn" href="#login">Войти и скачать .mcpack</a><a class="btn ghost" href="#register">Регистрация</a></div>
+<details><summary>Как установить набор?</summary><p>Скачай .mcpack в профиле. Открой файл через Minecraft Bedrock и дождись импорта. В настройках своего мира открой «Наборы параметров» → «Мои наборы», выбери CraftVisuals и нажми «Активировать». На чужом сервере набор должен установить владелец. Профиль проверяется при скачивании. Импортированный набор работает автономно.</p></details>
+</section>
 <section id="faq"><div class="over">Помощь</div><h2>Частые вопросы</h2>
-<details><summary>Как сменить компьютер?</summary><p>Один ID работает на одном ПК. При первом входе лаунчер передаёт серверу хеш идентификатора установки Windows для этого аккаунта. Переустановка лаунчера не меняет привязку. После смены ПК или переустановки Windows может понадобиться сброс HWID за 59 ₽. В профиле нажми «Обновить статус». Когда оплата доступна, выбери «Сбросить HWID · 59 ₽». После подтверждения платежа войди в лаунчер на новом ПК. Сброс не входит в акцию. Войти на сайт можно с любого устройства.</p></details><details><summary>Какие версии поддерживаются?</summary><p>Minecraft Java Edition 1.21.11 и 1.21.4. Для каждой есть профили Fabric, Forge и Forge с OptiFine. Если сайт OptiFine недоступен, этот мод потребуется скачать отдельно.</p></details>
+<details><summary>Как сменить компьютер?</summary><p>Один ID работает на одном ПК. При первом входе лаунчер передаёт серверу хеш идентификатора установки Windows для этого аккаунта. Переустановка лаунчера не меняет привязку. После смены ПК или переустановки Windows может понадобиться сброс HWID за 59 ₽. В профиле нажми «Обновить статус». Когда оплата доступна, выбери «Сбросить HWID · 59 ₽». После подтверждения платежа войди в лаунчер на новом ПК. Сброс не входит в акцию. Войти на сайт можно с любого устройства.</p></details><details><summary>Какие версии Java поддерживаются?</summary><p>Minecraft Java Edition 1.21.11 и 1.21.4. Для каждой есть профили Fabric, Forge и Forge с OptiFine. Если сайт OptiFine недоступен, этот мод потребуется скачать отдельно.</p></details>
 <details><summary>Можно ли играть на серверах?</summary><p>Да, можно играть с друзьями на серверах, где не требуется вход через Microsoft. Выбери версию Minecraft, которую поддерживает сервер, открой «Сетевая игра» и добавь его адрес. Перед подключением проверь правила сервера. На многих серверах автоматизация боя и движения запрещена.</p></details>
 <details><summary>Где хранятся миры и настройки?</summary><p>Выбери нужный профиль и нажми «Папка игры». Миры находятся в saves, моды в mods, настройки в config. У каждого профиля своя папка.</p></details>
 <details><summary>Что делать, если загрузка прервалась?</summary><p>Проверь подключение к интернету и снова нажми «Играть». Лаунчер проверит сохранённые файлы и скачает недостающие.</p></details>
@@ -102,7 +109,8 @@ const buttons=document.querySelectorAll('button[data-img]'),photo=document.query
 buttons.forEach(b=>b.onclick=()=>{buttons.forEach(i=>i.setAttribute('aria-pressed',String(i===b)));photo.src=document.querySelector('#zoom').href=b.dataset.img;photo.alt=b.firstChild.textContent});
 const snow=document.querySelector('.snow');
 for(let i=0;i<78;i++){let s=document.createElement('i'),size=1+Math.random()*3;s.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*106+'%;opacity:'+(.2+.65*Math.random())+';animation-duration:'+(9+Math.random()*14)+'s;animation-delay:-'+Math.random()*23+'s';snow.append(s)}
-</script><script src="plans.js?v=9"></script></body></html>
+</script><script src="plans.js?v=10"></script></body></html>
+
 
 
 

@@ -24,8 +24,8 @@ function offer(free){
  $('signupNote').textContent=free?'До 20 января 2027, 00:00 МСК скачивание и игра бесплатны. Карта не нужна.':'Регистрация бесплатна. Для скачивания нужна подписка.';
  if(!$('offer'))return;
  $('offer').textContent=free?'Бесплатно до 20 января':'Выбери подписку';
- $('terms').textContent=free?'Войди или создай профиль и скачай лаунчер за 0 ₽. Акция заканчивается 20 января 2027 года в 00:00 по Москве.':'Регистрация бесплатна. Скачивание и игра доступны с оплаченной подпиской.';
- $('disclosure').textContent=free?'Все три варианта дают одинаковый временный доступ. После акции подписка не оформляется и деньги не списываются. Сброс HWID оплачивается отдельно.':'Без автоматических списаний. Доступность оплаты указана в профиле.';
+ $('terms').textContent=free?'Войди или создай профиль и скачай версию для Java или Bedrock бесплатно. Все действующие подписки сбросятся 20 января 2027 года в 00:00 по Москве.':'Регистрация бесплатна. Скачивание и игра доступны с оплаченной подпиской.';
+ $('disclosure').textContent=free?'Временный доступ действует для всех тарифов. Автопродления и списаний нет. Сброс HWID оплачивается отдельно.':'Без автоматических списаний. Доступность оплаты указана в профиле.';
  $('heroSignup').textContent=session?'Мой профиль':free?'Скачать бесплатно':'Создать профиль';
  document.querySelectorAll('[data-plan]').forEach(b=>{
    const price=b.previousElementSibling,regular=price.dataset.rub;
@@ -60,8 +60,8 @@ function renderShop(a){
  $('device').textContent=a.bound?'ПК привязан. Для смены компьютера нужен сброс HWID.':released?'Привязка снята. Теперь войди в лаунчер на новом ПК.':'При первом входе в лаунчер ПК привяжется автоматически. Если уже вошёл, нажми «Обновить статус».';
  if(a.bound&&!a.hwid&&$('hardware').textContent.includes('не привязан'))$('hardware').textContent='HWID привязан';
  if(!a.bound)$('hardware').textContent='HWID не привязан';
- $('download').hidden=!(a.paid||a.free);
- $('download').textContent=a.free?'Скачать бесплатно · Windows x64':'Скачать лаунчер';
+ $('packHelp').hidden=$('bedrock').hidden=$('download').hidden=!(a.paid||a.free);
+ $('download').textContent=a.free?'Скачать Java · Windows x64':'Скачать Java · Windows x64';
  $('buy').hidden=$('options').hidden=lifetime||a.free;
  $('buy').disabled=!a.enabled;
  $('unbind').hidden=false;
@@ -78,8 +78,8 @@ async function shop(action,sku){
  if(!r.ok){$('msg').textContent=r.status===401?'Сеанс истёк. Выйди и войди снова.':r.status===402?'Для скачивания нужна подписка.':'Операция недоступна. Обнови статус.';return}
  $('msg').textContent='';
  $('backup').hidden=true;
- if(action==='download'){
- const blob=await r.blob();const link=document.createElement('a');link.download='CraftVisuals-Setup.exe';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return;
+ if(action==='download'||action==='bedrock'){
+ const blob=await r.blob();const link=document.createElement('a');link.download=action==='bedrock'?'CraftVisuals-Bedrock.mcpack':'CraftVisuals-Setup.exe';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return;
  }
  const data=await r.json();
  if(action==='status'){renderShop(data);return}
@@ -110,7 +110,7 @@ $('paymentYes').onclick=()=>{
 $('buy').onclick=()=>askPayment($('sku').value);
 $('unbind').onclick=()=>askPayment('reset');
 $('refresh').onclick=()=>shop('status');
-$('download').onclick=()=>shop('download');
+$('bedrock').onclick=()=>shop('bedrock');$('download').onclick=()=>shop('download');
 function open(view,plan){
  if(waiting)return;
  if(plan)$('sku').value=plan; if(session)view='profile';
@@ -218,6 +218,7 @@ $('replaceKey').onclick=async()=>{
 function route(){if(location.hash==='#register')open('signup');else if(location.hash==='#login')open('signinForm')}
 addEventListener('hashchange',route);route();
 })();
+
 
 
 
