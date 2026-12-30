@@ -88,8 +88,27 @@ async function shop(action,sku){
  }catch{$('msg').textContent='Не удалось связаться с сервисом. Попробуй ещё раз.'}
  finally{waiting=false}
 }
-$('buy').onclick=()=>shop('order',$('sku').value);
-$('unbind').onclick=()=>{if(confirm('После оплаты 59 ₽ привязка будет снята автоматически. Продолжить?'))shop('order','reset')};
+const paymentConfirm=$('paymentConfirm');
+const products={month:'Подписка на 1 месяц — 79 ₽',quarter:'Подписка на 3 месяца — 250 ₽',forever:'Бессрочная подписка — 400 ₽',reset:'Сброс HWID — 59 ₽'};
+let pendingPayment=null;
+function askPayment(sku){
+ if(waiting||!session?.enabled||!Object.hasOwn(products,sku)||paymentConfirm.open)return;
+ if(sku==='reset'?!session.bound:session.free||session.paid&&session.plan==='forever')return;
+ pendingPayment={sku,owner:session};
+ $('paymentDetails').textContent=products[sku]+'. Аккаунт '+session.id+'.'+(sku==='reset'?' После оплаты привязка к ПК будет снята.':'');
+ paymentConfirm.showModal();
+ $('paymentNo').focus();
+}
+function cancelPayment(){pendingPayment=null;paymentConfirm.close()}
+$('paymentNo').onclick=cancelPayment;
+paymentConfirm.oncancel=()=>{pendingPayment=null};
+$('paymentYes').onclick=()=>{
+ const item=pendingPayment;
+ cancelPayment();
+ if(item&&item.owner===session&&session.enabled&&!waiting)shop('order',item.sku);
+};
+$('buy').onclick=()=>askPayment($('sku').value);
+$('unbind').onclick=()=>askPayment('reset');
 $('refresh').onclick=()=>shop('status');
 $('download').onclick=()=>shop('download');
 function open(view,plan){

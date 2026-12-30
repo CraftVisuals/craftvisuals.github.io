@@ -76,6 +76,15 @@
 <p role="status" id="msg"></p>
 <a hidden id="backup" class="btn ghost" rel="noopener" target="_blank" href="https://craftvisuals-id.mistybread131072.chatgpt.site/profile#register">Запасная форма CraftVisuals ID</a>
 </dialog>
+<dialog id="paymentConfirm" aria-labelledby="paymentTitle" aria-describedby="paymentDetails paymentHint">
+<div class="over">Разовый платёж</div>
+<h2 id="paymentTitle">Перейти к оплате?</h2>
+<p id="paymentDetails"></p>
+<p id="paymentHint">«Да» откроет страницу оплаты. Деньги спишутся только после подтверждения платежа там. Автопродления нет.</p>
+<div style="display:flex;gap:12px">
+<button type="button" class="btn ghost" id="paymentNo" autofocus>Нет</button>
+<button type="button" class="btn" id="paymentYes">Да</button>
+</div></dialog>
 <section id="install"><div class="over">Первый запуск</div><h2>Как начать играть</h2><div class="grid">
 <article><b>01</b><h3>Создай профиль</h3><p>Зарегистрируйся бесплатно и сохрани личный ключ. Скачай установщик из профиля, когда доступ активен.</p></article>
 <article><b>02</b><h3>Выбери сборку</h3><p>Запусти установщик. В лаунчере нажми «Войти по ID», введи оба значения и выбери Fabric 1.21.11.</p></article>
@@ -93,7 +102,7 @@ const buttons=document.querySelectorAll('button[data-img]'),photo=document.query
 buttons.forEach(b=>b.onclick=()=>{buttons.forEach(i=>i.setAttribute('aria-pressed',String(i===b)));photo.src=document.querySelector('#zoom').href=b.dataset.img;photo.alt=b.firstChild.textContent});
 const snow=document.querySelector('.snow');
 for(let i=0;i<78;i++){let s=document.createElement('i'),size=1+Math.random()*3;s.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*106+'%;opacity:'+(.2+.65*Math.random())+';animation-duration:'+(9+Math.random()*14)+'s;animation-delay:-'+Math.random()*23+'s';snow.append(s)}
-</script><script src="plans.js?v=8"></script></body></html>
+</script><script src="plans.js?v=9"></script></body></html>
 
 
 
