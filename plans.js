@@ -79,7 +79,7 @@ async function shop(action,sku){
  $('msg').textContent='';
  $('backup').hidden=true;
  if(action==='download'||action==='bedrock'){
- const blob=await r.blob();const link=document.createElement('a');link.download=action==='bedrock'?'CraftVisuals-Bedrock.mcpack':'CraftVisuals-Setup.exe';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return;
+ const blob=await r.blob();const link=document.createElement('a');link.download=action==='bedrock'?'CraftVisuals-Bedrock.mcaddon':'CraftVisuals-Setup.exe';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return;
  }
  const data=await r.json();
  if(action==='status'){renderShop(data);return}
