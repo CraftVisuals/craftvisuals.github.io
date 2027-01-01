@@ -4,28 +4,53 @@ const endpoint='https://craftvisuals-id.mistybread131072.chatgpt.site/v1/account
 let session=null,waiting=false,audio,sound=true;
 const update=$('updateLauncher'),releaseNote=$('releaseNote'),storageKey='cv-launcher-sha256';
 let latest='',downloaded='',updating=false;
+const guestEnd=Date.parse('2027-01-20T00:00:00+03:00');
+let guest=false,guestBusy=false,guestTimer;
+const guestOpen=()=>guest&&Date.now()<guestEnd;
+const serviceError=()=>guestOpen()?'Сервис входа недоступен. Закрой это окно и нажми «Скачать без входа».':'Сервис входа недоступен. Повтори попытку позже.';
 try{downloaded=localStorage.getItem(storageKey)||''}catch{}
 function showRelease(){
  const same=!!latest&&latest===downloaded,newer=!!downloaded&&!!latest&&!same;
  update.textContent=same?'Скачать снова':'Обновить';
  update.classList.toggle('available',newer);
- releaseNote.textContent=same?'Последний установщик уже скачивали в этом браузере.':newer?'Доступна новая сборка CraftVisuals для Windows.':'Уже есть лаунчер? Обнови его через профиль.';
+ releaseNote.textContent=same?'Последний установщик уже скачивали в этом браузере.':newer?'Доступна новая сборка CraftVisuals для Windows.':guest?'Перед установкой закрой лаунчер. Миры и настройки сохранятся.':'Уже есть лаунчер? Обнови его через профиль.';
  $('download').textContent=same?'Скачать Java повторно':newer||updating||session?.bound?'Обновить CraftVisuals':'Скачать Java · Windows x64';
 }
 async function checkRelease(){
- if(document.hidden)return;
+ const promo=guest;
  try{
-   const r=await fetch('./SHA256.txt',{cache:'no-store'});
+   const r=await fetch(promo?'./guest-2027.txt':'./SHA256.txt',{cache:'no-store',signal:AbortSignal.timeout(12000)});
    if(!r.ok)return;
-   const match=(await r.text()).trim().match(/^([a-f0-9]{64})\s+CraftVisuals-Setup\.exe$/i);
-   if(match){latest=match[1].toUpperCase();showRelease()}
+   const match=(await r.text()).trim().match(promo?/^([a-f0-9]{64})\s+CraftVisuals-Free-Setup\.exe$/i:/^([a-f0-9]{64})\s+CraftVisuals-Setup\.exe$/i);
+   if(promo&&Date.parse(r.headers.get('Date'))>=guestEnd){offer(false);return}
+   if(match&&promo===guest){latest=match[1].toUpperCase();showRelease();return latest}
  }catch{}
 }
-update.onclick=e=>{e.preventDefault();updating=true;showRelease();open('signinForm')};
+async function guestDownload(){
+ if(guestBusy)return;
+ if(!guestOpen()){offer(false);return}
+ guestBusy=true;
+ const note=modal.open?$('msg'):releaseNote;
+ try{
+   note.textContent='Проверяем установщик…';
+   const hash=await checkRelease();
+   if(!hash||!guestOpen())throw Error();
+   const r=await fetch('./CraftVisuals-Free-Setup.exe?v='+hash.slice(0,12),{signal:AbortSignal.timeout(90000)});
+   if(!r.ok)throw Error();
+   const blob=await r.blob();
+   const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+   if(!guestOpen()||actual!==hash)throw Error();
+   const link=document.createElement('a');link.download='CraftVisuals-Free-Setup.exe';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+   downloaded=hash;try{localStorage.setItem(storageKey,hash)}catch{}
+   showRelease();note.textContent='Открой CraftVisuals-Free-Setup.exe и выбери «Играть как гость» в лаунчере.';
+ }catch{note.textContent=guestOpen()?'Не удалось получить и проверить файл. Повтори скачивание.':'Акция завершена. Войди в профиль.'}
+ finally{guestBusy=false}
+}
+update.onclick=e=>{e.preventDefault();if(guest)return guestDownload();updating=true;showRelease();open('signinForm')};
 modal.addEventListener('close',()=>{updating=false;showRelease()});
 document.addEventListener('visibilitychange',checkRelease);
 window.addEventListener('storage',e=>{if(e.key===storageKey){downloaded=e.newValue||'';showRelease()}});
-checkRelease();setInterval(checkRelease,300000);
+setInterval(checkRelease,300000);
 try{sound=localStorage.getItem('cv-sound')!=='off'}catch{}
 function soundState(){
  $('sound').textContent=sound?'Звук включён':'Звук выключен';
@@ -45,12 +70,23 @@ function tone(notes){
 soundState();
 $('sound').onclick=()=>{sound=!sound;soundState();try{localStorage.setItem('cv-sound',sound?'on':'off')}catch{}tone([660])};
 function offer(free){
+ free=free&&Date.now()<guestEnd;
+ const changed=guest!==free;
+ guest=free;
+ clearTimeout(guestTimer);
+ if(guest)guestTimer=setTimeout(()=>offer(false),Math.min(2147483000,guestEnd-Date.now()+1));
+ $('guestNote').hidden=$('installGuest').hidden=!guest;
+ $('installAccount').hidden=guest;
+ $('playStep').textContent=guest?'Нажми «Играть как гость»':'Войди и нажми «Играть»';
+ $('checksum').href=guest?'guest-2027.txt':'SHA256.txt';
+ $('releaseVersion').textContent=guest?'1.0.6':'1.0.5';
+ if(changed){latest='';showRelease();checkRelease()}
  $('signupNote').textContent=free?'До 20 января 2027, 00:00 МСК скачивание и игра бесплатны. Карта не нужна.':'Регистрация бесплатна. Для скачивания нужна подписка.';
  if(!$('offer'))return;
  $('offer').textContent=free?'Бесплатно до 20 января':'Выбери подписку';
- $('terms').textContent=free?'Войди или создай профиль и скачай версию для Java или Bedrock бесплатно. Все действующие подписки сбросятся 20 января 2027 года в 00:00 по Москве.':'Регистрация бесплатна. Скачивание и игра доступны с оплаченной подпиской.';
+ $('terms').textContent=free?'Java доступна без входа. Для Bedrock войди в профиль. Все действующие подписки сбросятся 20 января 2027 года в 00:00 по Москве.':'Регистрация бесплатна. Скачивание и игра доступны с оплаченной подпиской.';
  $('disclosure').textContent=free?'Временный доступ действует для всех тарифов. Автопродления и списаний нет. Сброс HWID оплачивается отдельно.':'Без автоматических списаний. Доступность оплаты указана в профиле.';
- $('heroSignup').textContent=session?'Мой профиль':free?'Скачать бесплатно':'Создать профиль';
+ $('heroSignup').textContent=free?'Скачать без входа':session?'Мой профиль':'Создать профиль';
  document.querySelectorAll('[data-plan]').forEach(b=>{
    const price=b.previousElementSibling,regular=price.dataset.rub;
    price.replaceChildren();
@@ -69,10 +105,11 @@ async function syncOffer(){
    if(data.free)deadline=setTimeout(()=>{syncOffer();if(session)shop('status')},Math.min(2147483000,data.remaining+500));
  }catch{}
 }
-offer(Date.now()<Date.parse('2027-01-20T00:00:00+03:00'));
+offer(Date.now()<guestEnd);
+if(!guest)checkRelease();
 syncOffer();
 $('navProfile').onclick=e=>{e.preventDefault();open('signinForm')};
-$('heroSignup').onclick=e=>{e.preventDefault();open('signup')};
+$('heroSignup').onclick=e=>{e.preventDefault();if(guest)return guestDownload();open('signup')};
 $('switchLogin').onclick=()=>{if(!waiting){$('signinForm').elements.email.value=$('signup').elements.email.value;open('signinForm')}};
 $('switchSignup').onclick=()=>open('signup');
 function renderShop(a){
@@ -149,7 +186,7 @@ $('paymentYes').onclick=()=>{
 $('buy').onclick=()=>askPayment($('sku').value);
 $('unbind').onclick=()=>askPayment('reset');
 $('refresh').onclick=()=>shop('status');
-$('bedrock').onclick=()=>shop('bedrock');$('download').onclick=()=>shop('download');
+$('bedrock').onclick=()=>shop('bedrock');$('download').onclick=()=>guest?guestDownload():shop('download');
 function open(view,plan){
  if(waiting)return;
  if(plan)$('sku').value=plan; if(session)view='profile';
@@ -282,6 +319,7 @@ async function submit(e){
  if(!res.ok){tone([330,247]);
    if(res.status>=500)$('backup').hidden=location.hostname!=='craftvisuals.github.io';
    if(res.status===429&&create&&!existing){$('msg').textContent='Сейчас много регистраций. Повтори через минуту.';return}
+   if(res.status===403&&!res.headers.get('content-type')?.includes('application/json')){$('msg').textContent=serviceError();return}
    if(res.status===403){$('challenge').hidden=false;$('signinForm').elements.key.focus()}
    $('msg').textContent=({400:'Проверь поля формы.',401:'Проверь данные для входа.',403:'Введи личный ключ. Привязка игры не изменится.',409:'Не удалось создать аккаунт. Если почта уже зарегистрирована, войди в профиль.',429:'Повтори попытку через пять минут.'})[res.status]||'Сервис временно недоступен.';return
  }
@@ -298,7 +336,7 @@ async function submit(e){
  $('replaceKey').hidden=!!a.key||a.bound||a.paid||!a.email;
  if(existing)$('msg').textContent='Профиль уже был создан. Ты вошёл в него.';
  }catch{
- $('msg').textContent=(controller.signal.aborted?'Сервер не ответил за 45 секунд.':received?'Сервер ответил, но профиль не открылся.':'Не удалось соединиться с CraftVisuals ID.')+(create?' Если ты уже нажимал «Создать ID», попробуй войти по почте.':' Попробуй ещё раз.');
+ $('msg').textContent=received?'Сервер ответил, но профиль не открылся.':serviceError();
  $('backup').hidden=location.hostname!=='craftvisuals.github.io';
  }finally{clearTimeout(timer);waiting=false;form.querySelector('button').disabled=false}
 }
