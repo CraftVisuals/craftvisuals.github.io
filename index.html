@@ -132,7 +132,7 @@ const buttons=document.querySelectorAll('button[data-img]'),photo=document.query
 buttons.forEach(b=>b.onclick=()=>{buttons.forEach(i=>i.setAttribute('aria-pressed',String(i===b)));photo.src=document.querySelector('#zoom').href=b.dataset.img;photo.alt=b.firstChild.textContent});
 const snow=document.querySelector('.snow');
 for(let i=0;i<78;i++){let s=document.createElement('i'),size=1+Math.random()*3;s.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*106+'%;opacity:'+(.2+.65*Math.random())+';animation-duration:'+(9+Math.random()*14)+'s;animation-delay:-'+Math.random()*23+'s';snow.append(s)}
-</script><script src="plans.js?v=15"></script></body></html>
+</script><script src="plans.js?v=16"></script></body></html>
 
 
 

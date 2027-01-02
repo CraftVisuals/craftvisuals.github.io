@@ -13,7 +13,7 @@ function showRelease(){
  const same=!!latest&&latest===downloaded,newer=!!downloaded&&!!latest&&!same;
  update.textContent=same?'Скачать снова':'Обновить';
  update.classList.toggle('available',newer);
- releaseNote.textContent=same?'Последний установщик уже скачивали в этом браузере.':newer?'Доступна новая сборка CraftVisuals для Windows.':guest?'Перед установкой закрой лаунчер. Миры и настройки сохранятся.':'Уже есть лаунчер? Обнови его через профиль.';
+ releaseNote.textContent=same?'Последний установщик уже скачан. В лаунчере с версии 1.0.8 нажми на номер версии для проверки обновлений.':newer?'Доступна новая сборка. С версии 1.0.8 можно обновляться прямо в лаунчере.':guest?'Закрой лаунчер и установи 1.0.8 поверх старой версии. Дальше обновляйся прямо в лаунчере.':'Уже есть лаунчер? Обнови его через профиль.';
  $('download').textContent=same?'Скачать Java повторно':newer||updating||session?.bound?'Обновить CraftVisuals':'Скачать Java · Windows x64';
 }
 async function checkRelease(){
@@ -79,7 +79,7 @@ function offer(free){
  $('installAccount').hidden=guest;
  $('playStep').textContent=guest?'Нажми «Играть как гость»':'Войди и нажми «Играть»';
  $('checksum').href=guest?'guest-2027.txt':'SHA256.txt';
- $('releaseVersion').textContent=guest?'1.0.6':'1.0.5';
+ $('releaseVersion').textContent=guest?'1.0.8':'1.0.5';
  if(changed){latest='';showRelease();checkRelease()}
  $('signupNote').textContent=free?'До 20 января 2027, 00:00 МСК скачивание и игра бесплатны. Карта не нужна.':'Регистрация бесплатна. Для скачивания нужна подписка.';
  if(!$('offer'))return;
